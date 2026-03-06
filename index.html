@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NGX Adjustable Daily Price Band Calculator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      max-width: 460px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #1a3c6d;
+      margin-bottom: 1.8rem;
+      font-size: 1.7rem;
+    }
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+      color: #444;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1.1rem;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      transition: border-color 0.3s;
+    }
+    input[type="number"]:focus {
+      border-color: #1a3c6d;
+      outline: none;
+    }
+    .percent-label {
+      font-size: 1.1rem;
+      margin-left: 8px;
+      color: #555;
+    }
+    .result {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border-left: 5px solid #1a3c6d;
+    }
+    .band {
+      font-size: 1.3rem;
+      margin: 1rem 0;
+      padding: 0.8rem;
+      border-radius: 8px;
+    }
+    .upper {
+      background: #e6ffe6;
+      color: #006400;
+      border: 1px solid #b3ffb3;
+    }
+    .lower {
+      background: #ffe6e6;
+      color: #8b0000;
+      border: 1px solid #ffb3b3;
+    }
+    .range {
+      font-weight: bold;
+      color: #1a3c6d;
+      margin-top: 1.2rem;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>NGX Adjustable Daily Price Band Calculator</h1>
+    
+    <div class="form-group">
+      <label for="closePrice">Previous Day's Closing Price (₦):</label>
+      <input type="number" id="closePrice" placeholder="e.g. 450.50" step="0.01" min="0" autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="percent">Band Percentage (±% from close):</label>
+      <input type="number" id="percent" value="9.90" step="0.01" min="0" max="100">
+      <span class="percent-label">%</span>
+    </div>
+
+    <div class="result" id="result" style="display: none;">
+      <div class="band upper" id="upperBand"></div>
+      <div class="band lower" id="lowerBand"></div>
+      <div class="range" id="rangeText"></div>
+    </div>
+
+    <div class="footer">
+      NGX standard: ±10% from previous close for most equities (Groups A/B/C).<br>
+      Use <9.90% for conservative limit orders to avoid rejection due to tick size/rounding.<br>
+      Adjust % as needed (e.g., 10 for exact rule).
+    </div>
+  </div>
+
+  <script>
+    const closeInput = document.getElementById('closePrice');
+    const percentInput = document.getElementById('percent');
+    const resultDiv = document.getElementById('result');
+    const upperEl = document.getElementById('upperBand');
+    const lowerEl = document.getElementById('lowerBand');
+    const rangeEl = document.getElementById('rangeText');
+
+    function calculateBand() {
+      const price = parseFloat(closeInput.value);
+      const percent = parseFloat(percentInput.value) / 100;
+
+      if (isNaN(price) || price <= 0 || isNaN(percent) || percent < 0) {
+        resultDiv.style.display = 'none';
+        return;
+      }
+
+      const upper = price * (1 + percent);
+      const lower = price * (1 - percent);
+
+      const upperFormatted = upper.toFixed(2);
+      const lowerFormatted = lower.toFixed(2);
+
+      upperEl.textContent = `Upper Limit (+${(percent*100).toFixed(2)}%): ₦${upperFormatted}`;
+      lowerEl.textContent = `Lower Limit (-${(percent*100).toFixed(2)}%): ₦${lowerFormatted}`;
+      rangeEl.textContent = `Allowable Range: ₦${lowerFormatted} – ₦${upperFormatted}`;
+
+      resultDiv.style.display = 'block';
+    }
+
+    // Real-time updates on any input change
+    closeInput.addEventListener('input', calculateBand);
+    percentInput.addEventListener('input', calculateBand);
+
+    // Initial calc if values pre-filled
+    if (closeInput.value) calculateBand();
+  </script>
+
+</body>
+</html>
